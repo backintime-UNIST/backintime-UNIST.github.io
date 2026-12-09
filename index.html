@@ -84,7 +84,7 @@ footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);colo
 </section>
 
 <section id="patch"><h2>24-hour patching</h2>
-<div class="panel"><img src="Code/results/extra/patch_vs_L.png" alt="Patched versus original sequence models"><div class="cap">One token per day lets Transformer and LSTM keep improving up to 720 h (&minus;0.07 and &minus;0.10 at 720 h; Holm p &lt; 0.001).</div></div>
+<div class="panel"><img src="Code/results/extra/17_patch_vs_L.png" alt="Patched versus original sequence models"><div class="cap">One token per day lets Transformer and LSTM keep improving up to 720 h (&minus;0.07 and &minus;0.10 at 720 h; Holm p &lt; 0.001).</div></div>
 <div class="rec"><b>Take-away:</b> give a day-ahead forecaster at least one week of history, and feed long histories to sequence models one day per token.</div>
 </section>
 
@@ -94,7 +94,7 @@ footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);colo
 
 <section id="poster"><h2>Poster</h2>
 <div class="panel"><a href="poster.pdf"><img src="poster.png" alt="Project poster" style="max-width:560px"></a><div class="cap" style="text-align:center"><a href="poster.pdf">Open the PDF</a></div></div>
-<div class="panel"><div><b>Run it yourself</b><br>Python 3.10+, install PyTorch, then <code>pip install -r requirements.txt</code> and open <code>Code/Lookback_Forecast_Submit.ipynb</code>. Finished runs are cached in <code>Code/results/</code>.</div></div>
+<div class="panel"><div><b>Run it yourself</b><br>Python 3.10+, install PyTorch, then <code>pip install -r requirements.txt</code> and open <code>Code/Lookback_Forecast_Submit.ipynb</code>. Trained-model checkpoints and large caches are not included, so running everything from scratch retrains all models (several hours on a GPU).</div></div>
 </section>
 </main>
 

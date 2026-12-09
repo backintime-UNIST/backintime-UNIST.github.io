@@ -8,4 +8,5 @@ Look-back length in day-ahead electricity load forecasting. Minjun Kwon, Sujin J
 
 ## Run
 Python 3.10+, install PyTorch for your CUDA version first, then `pip install -r requirements.txt`.
-Open `Code/Lookback_Forecast_Submit.ipynb` and Run All. Trained results are cached in `Code/results/`, so finished runs are skipped.
+Open `Code/Lookback_Forecast_Submit.ipynb` and Run All. The saved notebook already contains all outputs.
+Model checkpoints and large caches (`checkpoints/`, `results/extra/*cache`, SARIMA fits) are not in this repository, so a full re-run retrains everything (several hours on a GPU, SARIMA about 15 minutes per fit). Figures and result tables are in `Code/results/`.
