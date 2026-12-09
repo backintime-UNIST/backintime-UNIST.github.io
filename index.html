@@ -23,7 +23,7 @@ nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-weight:600;
 nav a:hover{color:var(--navy)}
 section{padding:46px 0 10px}
 h2{color:var(--navy);font-size:1.6rem;margin:0 0 14px;padding-left:12px;border-left:5px solid var(--orange)}
-.tldr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-size:1.1rem;margin-top:-34px;box-shadow:0 6px 20px rgba(11,31,77,.08);position:relative}
+.tldr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-size:1.1rem;margin-top:28px;box-shadow:0 6px 20px rgba(11,31,77,.08);position:relative}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:26px 0 6px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .stat b{display:block;font-size:2rem;color:var(--navy);line-height:1.2}
@@ -75,7 +75,7 @@ footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);colo
 </section>
 
 <section id="why"><h2>Why a long window helps</h2>
-<div class="two">
+<div>
 <div class="panel"><img src="Code/results/extra/1_ridge_coef.png" alt="Ridge coefficients by distance"><div class="cap">Ridge (L = 720) weights spike at the same hour 1&ndash;6 days and 1&ndash;4 weeks earlier.</div></div>
 <div class="panel"><img src="Code/results/extra/2_gain_vs_weekly.png" alt="Gain versus weekly-pattern strength"><div class="cap">Customers with a stronger weekly rhythm gain more from one week of history.</div></div>
 </div>
@@ -114,7 +114,7 @@ const M={
 "DLinear":["#a9c6e6",[1.112,1.030,1.019,.906,.868,.865,.856]]};
 const base=[["naive",1.015],["SARIMA",0.965]];
 const on=new Set(["Ridge","MLP","Transformer-Patch","LSTM-Patch","Transformer","LSTM"]);
-const W=900,H=400,m={l:56,r:90,t:16,b:44},y0=.76,y1=1.16;
+const W=900,H=400,m={l:56,r:130,t:16,b:44},y0=.76,y1=1.16;
 const x=i=>m.l+(W-m.l-m.r)*i/(L.length-1), y=v=>m.t+(H-m.t-m.b)*(y1-v)/(y1-y0);
 function draw(){
  let s="";
@@ -126,7 +126,8 @@ function draw(){
  for(const [n,[c,d]] of Object.entries(M)){ if(!on.has(n))continue;
   s+=`<polyline fill="none" stroke="${c}" stroke-width="2.6" points="${d.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
   d.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"><title>${n}, L=${L[i]}: ${v.toFixed(3)}</title></circle>`});
-  s+=`<text x="${W-m.r+6}" y="${y(d[6])+(n=="LSTM-Patch"?10:n=="Transformer-Patch"?-2:0)+4}" fill="${c}">${n}</text>`}
+  const off={"Ridge":-6,"MLP":8,"Transformer-Patch":-7,"LSTM-Patch":7}[n]||0;
+  s+=`<text x="${W-m.r+6}" y="${y(d[6])+off+4}" fill="${c}">${n}</text>`}
  document.getElementById("chart").innerHTML=s;
  document.querySelectorAll("#legend button").forEach(b=>b.classList.toggle("on",on.has(b.dataset.n)));
 }
