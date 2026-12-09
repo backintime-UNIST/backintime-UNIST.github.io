@@ -1,29 +1,137 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How Far Back Should a Forecaster Look?</title>
+<meta name="description" content="Look-back length in day-ahead electricity load forecasting. Minjun Kwon, Sujin Jung (UNIST).">
 <style>
-body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1a1a2e}
-h1{color:#0b1f4d;margin-bottom:4px}.sub{color:#555;margin-top:0}
-.tldr{background:#eef2fb;border-left:4px solid #0b1f4d;padding:12px 16px}
-a.btn{display:inline-block;margin:6px 8px 6px 0;padding:8px 16px;background:#0b1f4d;color:#fff;border-radius:6px;text-decoration:none}
-table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 10px}
+:root{--navy:#0b1f4d;--blue:#2a5db0;--orange:#e07b16;--bg:#f6f8fc;--ink:#1a1f33;--mute:#5b6478;--line:#dde3ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+a{color:var(--blue)}
+header{background:linear-gradient(135deg,#0b1f4d,#16337a);color:#fff;padding:56px 20px 64px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+.eyebrow{letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;opacity:.75}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:.3em 0 .2em}
+header p{margin:.2em 0;opacity:.92}
+.authors{margin-top:14px;font-weight:600}
+.btns{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;background:#fff;color:var(--navy)}
+.btn.alt{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);font-weight:600;font-size:.92rem}
+nav a:hover{color:var(--navy)}
+section{padding:46px 0 10px}
+h2{color:var(--navy);font-size:1.6rem;margin:0 0 14px;padding-left:12px;border-left:5px solid var(--orange)}
+.tldr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-size:1.1rem;margin-top:-34px;box-shadow:0 6px 20px rgba(11,31,77,.08);position:relative}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:26px 0 6px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.stat b{display:block;font-size:2rem;color:var(--navy);line-height:1.2}
+.stat span{color:var(--mute);font-size:.92rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+.panel img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+figcaption,.cap{color:var(--mute);font-size:.9rem;margin-top:8px}
+.q{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:14px 0}
+.q i{font-style:normal;font-weight:700;background:var(--navy);color:#fff;border-radius:8px;padding:2px 11px}
+.q p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.legend button{border:1.5px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:3px 12px;cursor:pointer;font-weight:600;font-size:.85rem}
+.legend button.on{background:var(--c);color:#fff}
+svg text{font-size:12px;fill:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.rec{background:var(--navy);color:#fff;border-radius:12px;padding:18px 22px;margin:20px 0;font-size:1.05rem}
+.qr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.qr img{width:130px;height:130px;image-rendering:pixelated}
+code{background:#eef1f8;padding:1px 6px;border-radius:4px}
+footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem;text-align:center}
 </style></head><body>
+<header><div class="wrap">
+<div class="eyebrow">UNIST &middot; Time Series Analysis Term Project</div>
 <h1>How Far Back Should a Forecaster Look?</h1>
-<p class="sub">Look-back length in day-ahead electricity load forecasting<br>Minjun Kwon, Sujin Jung (UNIST)</p>
-<p class="tldr"><b>TL;DR.</b> One week of history cuts day-ahead load error by 14&ndash;20%. A Transformer fed 24-hour patches gives the best forecast (MASE 0.780).</p>
-<p><a class="btn" href="poster.pdf">Poster (PDF)</a><a class="btn" href="notebook.html">Notebook (HTML)</a><a class="btn" href="Code/Lookback_Forecast_Submit.ipynb">Notebook (.ipynb)</a></p>
-<h2>Setup</h2>
-<p>321 customers, hourly kW, 2012&ndash;2014. At each midnight, the last L hours (L = 24 &hellip; 720) predict the next 24 hours. 11 models, same inputs and tuning. Metric: mean per-customer MASE on 2014 H2.</p>
-<h2>Findings</h2>
-<ul>
-<li><b>Q1.</b> A longer look-back helps up to one week.</li>
-<li><b>Q2.</b> Beyond a week, Ridge keeps improving while hour-by-hour Transformer and LSTM stall. With 24-hour patches they keep improving and win.</li>
-<li><b>Q3.</b> The long window carries the weekly cycle; a calendar cannot replace it.</li>
-</ul>
-<table><tr><th>Test MASE</th><th>L=24</th><th>L=168</th><th>L=720</th></tr>
-<tr><td>Ridge</td><td>1.108</td><td>0.890</td><td>0.823</td></tr>
-<tr><td>MLP</td><td>1.043</td><td>0.831</td><td>0.818</td></tr>
-<tr><td>Transformer</td><td>1.040</td><td>0.862</td><td>0.846</td></tr>
-<tr><td>Transformer-Patch</td><td>1.024</td><td>0.804</td><td><b>0.780</b></td></tr></table>
-<p>Code and data: <a href="https://github.com/backintime-UNIST/backintime-UNIST.github.io">GitHub repository</a></p>
+<p>Look-back length in day-ahead electricity load forecasting</p>
+<p class="authors">Minjun Kwon (Biomedical Engineering) &middot; Sujin Jung (Industrial Engineering)</p>
+<div class="btns"><a class="btn" href="poster.pdf">Poster (PDF)</a><a class="btn alt" href="notebook.html">Notebook (HTML)</a><a class="btn alt" href="Code/Lookback_Forecast_Submit.ipynb">Notebook (.ipynb)</a><a class="btn alt" href="https://github.com/backintime-UNIST/backintime-UNIST.github.io">Code &amp; data</a></div>
+</div></header>
+<nav><div class="wrap"><a href="#summary">Summary</a><a href="#lookback">Look-back effect</a><a href="#why">Why it helps</a><a href="#patch">Patching</a><a href="#all">All results</a><a href="#poster">Poster</a></div></nav>
+
+<main class="wrap">
+<div class="tldr"><b>TL;DR.</b> One week of history cuts day-ahead load error by 14&ndash;20%. A Transformer fed 24-hour patches gives the best forecast.</div>
+
+<section id="summary"><h2>Summary</h2>
+<p>321 electricity customers, hourly kW, 2012&ndash;2014. At every midnight a model sees the last <b>L</b> hours (24 &hellip; 720) and predicts the next 24 hours. We compare 11 models with identical inputs and tuning, then explain the result with coefficients, residuals and ablations. Test = 2014 H2, metric = mean per-customer MASE.</p>
+<div class="cards">
+<div class="stat"><b>14&ndash;20%</b><span>error reduction from L = 24 to 168 h (one week)</span></div>
+<div class="stat"><b>0.780</b><span>best test MASE: Transformer-Patch, L = 720 h</span></div>
+<div class="stat"><b>0.53 &rarr; 0.03</b><span>lag-168 residual autocorrelation, L = 24 &rarr; 168</span></div>
+</div>
+<div class="q"><i>Q1</i><p><b>Does a longer L help?</b> Yes, clearly up to one week.</p></div>
+<div class="q"><i>Q2</i><p><b>Does it depend on the model?</b> Yes. Beyond a week Ridge keeps gaining, while hour-by-hour Transformer and LSTM stall. Fed 24-hour patches, they keep improving and win.</p></div>
+<div class="q"><i>Q3</i><p><b>Why, and for whom?</b> The long window carries the weekly cycle, most useful where that cycle is strong. A calendar cannot replace it.</p></div>
+</section>
+
+<section id="lookback"><h2>Effect of look-back length</h2>
+<div class="panel"><div class="legend" id="legend"></div><svg id="chart" viewBox="0 0 900 400" width="100%" role="img" aria-label="Test MASE versus look-back length"></svg>
+<div class="cap">Test MASE (lower is better), mean over 321 customers. Click a name to show or hide it. Dashed lines: seasonal naive (24 h) and SARIMA. RNN uses an older learning rate.</div></div>
+</section>
+
+<section id="why"><h2>Why a long window helps</h2>
+<div class="two">
+<div class="panel"><img src="Code/results/extra/1_ridge_coef.png" alt="Ridge coefficients by distance"><div class="cap">Ridge (L = 720) weights spike at the same hour 1&ndash;6 days and 1&ndash;4 weeks earlier.</div></div>
+<div class="panel"><img src="Code/results/extra/2_gain_vs_weekly.png" alt="Gain versus weekly-pattern strength"><div class="cap">Customers with a stronger weekly rhythm gain more from one week of history.</div></div>
+</div>
+<div class="panel"><img src="Code/results/extra/1_ridge_resid_acf.png" alt="Residual ACF"><div class="cap">With L = 24 the one-step residuals keep the daily and weekly cycle (lag 168 ACF 0.53). With L = 168 or 720 it is gone (0.03, 0.02).</div></div>
+<p>With the same 120 inputs, adding weekly blocks beats the latest 120 hours (MASE 0.907 vs 0.971). Weekday and holiday flags help only the MLP at L = 24.</p>
+</section>
+
+<section id="patch"><h2>24-hour patching</h2>
+<div class="panel"><img src="Code/results/extra/patch_vs_L.png" alt="Patched versus original sequence models"><div class="cap">One token per day lets Transformer and LSTM keep improving up to 720 h (&minus;0.07 and &minus;0.10 at 720 h; Holm p &lt; 0.001).</div></div>
+<div class="rec"><b>Take-away:</b> give a day-ahead forecaster at least one week of history, and feed long histories to sequence models one day per token.</div>
+</section>
+
+<section id="all"><h2>All results</h2>
+<div class="panel"><img src="Code/results/extra/test_mase_final.png" alt="Test MASE heatmap, every model by look-back"><div class="cap">Test MASE for every model and look-back. Box = best. Significance tests and SARIMA diagnostics are in the <a href="notebook.html">notebook</a>.</div></div>
+</section>
+
+<section id="poster"><h2>Poster</h2>
+<div class="panel"><a href="poster.pdf"><img src="poster.png" alt="Project poster" style="max-width:560px"></a><div class="cap" style="text-align:center"><a href="poster.pdf">Open the PDF</a></div></div>
+<div class="panel qr"><img src="qr.png" alt="QR code of this page"><div><b>Run it yourself</b><br>Python 3.10+, install PyTorch, then <code>pip install -r requirements.txt</code> and open <code>Code/Lookback_Forecast_Submit.ipynb</code>. Finished runs are cached in <code>Code/results/</code>.</div></div>
+</section>
+</main>
+
+<footer>Minjun Kwon, Sujin Jung &middot; UNIST &middot; Data: Monash Time Series Forecasting Archive (UCI electricity)</footer>
+
+<script>
+const L=[24,48,72,168,336,504,720];
+const M={
+"Ridge":["#1f4e9c",[1.108,1.029,1.003,.890,.853,.835,.823]],
+"MLP":["#e07b16",[1.043,.966,.932,.831,.823,.819,.818]],
+"Transformer-Patch":["#6a3fb5",[1.024,.941,.901,.804,.790,.782,.780]],
+"LSTM-Patch":["#1b9a55",[1.039,.943,.905,.810,.794,.791,.783]],
+"Transformer":["#9b7fd1",[1.040,.987,.937,.862,.859,.851,.846]],
+"LSTM":["#6bbf8a",[1.031,.984,.957,.889,.886,.906,.888]],
+"RNN*":["#8a8f9c",[1.130,1.106,1.094,1.146,1.099,1.123,1.132]],
+"NLinear":["#5aa0d8",[1.066,.998,.982,.897,.860,.856,.859]],
+"DLinear":["#a9c6e6",[1.112,1.030,1.019,.906,.868,.865,.856]]};
+const base=[["naive",1.015],["SARIMA",0.965]];
+const on=new Set(["Ridge","MLP","Transformer-Patch","LSTM-Patch","Transformer","LSTM"]);
+const W=900,H=400,m={l:56,r:90,t:16,b:44},y0=.76,y1=1.16;
+const x=i=>m.l+(W-m.l-m.r)*i/(L.length-1), y=v=>m.t+(H-m.t-m.b)*(y1-v)/(y1-y0);
+function draw(){
+ let s="";
+ for(let v=.8;v<=1.151;v+=.1){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8f2"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+ L.forEach((l,i)=>{s+=`<text x="${x(i)}" y="${H-m.b+20}" text-anchor="middle">${l}</text>`});
+ s+=`<text x="${(W-m.r+m.l)/2}" y="${H-6}" text-anchor="middle">look-back L (hours)</text>`;
+ s+=`<rect x="${x(3)-10}" y="${m.t}" width="20" height="${H-m.t-m.b}" fill="#e07b16" opacity=".1"/><text x="${x(3)}" y="${m.t+12}" text-anchor="middle" fill="#e07b16">1 week</text>`;
+ base.forEach(([n,v])=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#222" stroke-dasharray="6 5"/><text x="${W-m.r+6}" y="${y(v)+4}">${n}</text>`});
+ for(const [n,[c,d]] of Object.entries(M)){ if(!on.has(n))continue;
+  s+=`<polyline fill="none" stroke="${c}" stroke-width="2.6" points="${d.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  d.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"><title>${n}, L=${L[i]}: ${v.toFixed(3)}</title></circle>`});
+  s+=`<text x="${W-m.r+6}" y="${y(d[6])+(n=="LSTM-Patch"?10:n=="Transformer-Patch"?-2:0)+4}" fill="${c}">${n}</text>`}
+ document.getElementById("chart").innerHTML=s;
+ document.querySelectorAll("#legend button").forEach(b=>b.classList.toggle("on",on.has(b.dataset.n)));
+}
+const lg=document.getElementById("legend");
+for(const [n,[c]] of Object.entries(M)){const b=document.createElement("button");b.textContent=n;b.dataset.n=n;b.style.setProperty("--c",c);b.onclick=()=>{on.has(n)?on.delete(n):on.add(n);draw()};lg.appendChild(b)}
+draw();
+</script>
 </body></html>
