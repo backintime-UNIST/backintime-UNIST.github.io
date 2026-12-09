@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Far Back Should a Forecaster Look?</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1a1a2e}
+h1{color:#0b1f4d;margin-bottom:4px}.sub{color:#555;margin-top:0}
+.tldr{background:#eef2fb;border-left:4px solid #0b1f4d;padding:12px 16px}
+a.btn{display:inline-block;margin:6px 8px 6px 0;padding:8px 16px;background:#0b1f4d;color:#fff;border-radius:6px;text-decoration:none}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 10px}
+</style></head><body>
+<h1>How Far Back Should a Forecaster Look?</h1>
+<p class="sub">Look-back length in day-ahead electricity load forecasting<br>Minjun Kwon, Sujin Jung (UNIST)</p>
+<p class="tldr"><b>TL;DR.</b> One week of history cuts day-ahead load error by 14&ndash;20%. A Transformer fed 24-hour patches gives the best forecast (MASE 0.780).</p>
+<p><a class="btn" href="poster.pdf">Poster (PDF)</a><a class="btn" href="notebook.html">Notebook (HTML)</a><a class="btn" href="Code/Lookback_Forecast_Submit.ipynb">Notebook (.ipynb)</a></p>
+<h2>Setup</h2>
+<p>321 customers, hourly kW, 2012&ndash;2014. At each midnight, the last L hours (L = 24 &hellip; 720) predict the next 24 hours. 11 models, same inputs and tuning. Metric: mean per-customer MASE on 2014 H2.</p>
+<h2>Findings</h2>
+<ul>
+<li><b>Q1.</b> A longer look-back helps up to one week.</li>
+<li><b>Q2.</b> Beyond a week, Ridge keeps improving while hour-by-hour Transformer and LSTM stall. With 24-hour patches they keep improving and win.</li>
+<li><b>Q3.</b> The long window carries the weekly cycle; a calendar cannot replace it.</li>
+</ul>
+<table><tr><th>Test MASE</th><th>L=24</th><th>L=168</th><th>L=720</th></tr>
+<tr><td>Ridge</td><td>1.108</td><td>0.890</td><td>0.823</td></tr>
+<tr><td>MLP</td><td>1.043</td><td>0.831</td><td>0.818</td></tr>
+<tr><td>Transformer</td><td>1.040</td><td>0.862</td><td>0.846</td></tr>
+<tr><td>Transformer-Patch</td><td>1.024</td><td>0.804</td><td><b>0.780</b></td></tr></table>
+<p>Code and data: <a href="https://github.com/backintime-UNIST/backintime-UNIST.github.io">GitHub repository</a></p>
+</body></html>
