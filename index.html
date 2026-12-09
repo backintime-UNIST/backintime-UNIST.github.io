@@ -71,7 +71,7 @@ footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);colo
 
 <section id="lookback"><h2>Effect of look-back length</h2>
 <div class="panel"><div class="legend" id="legend"></div><svg id="chart" viewBox="0 0 900 400" width="100%" role="img" aria-label="Test MASE versus look-back length"></svg>
-<div class="cap">Test MASE (lower is better), mean over 321 customers. Click a name to show or hide it. Dashed lines: seasonal naive (24 h) and SARIMA. RNN uses an older learning rate.</div></div>
+<div class="cap">Test MASE (lower is better), mean over 321 customers. Click a name to show or hide it. Dashed lines: seasonal naive (24 h) and SARIMA.</div></div>
 </section>
 
 <section id="why"><h2>Why a long window helps</h2>
@@ -109,7 +109,7 @@ const M={
 "LSTM-Patch":["#1b9a55",[1.039,.943,.905,.810,.794,.791,.783]],
 "Transformer":["#9b7fd1",[1.040,.987,.937,.862,.859,.851,.846]],
 "LSTM":["#6bbf8a",[1.031,.984,.957,.889,.886,.906,.888]],
-"RNN*":["#8a8f9c",[1.130,1.106,1.094,1.146,1.099,1.123,1.132]],
+"RNN":["#8a8f9c",[1.067,1.027,1.025,0.984,1.027,1.023,1.035]],
 "NLinear":["#5aa0d8",[1.066,.998,.982,.897,.860,.856,.859]],
 "DLinear":["#a9c6e6",[1.112,1.030,1.019,.906,.868,.865,.856]]};
 const base=[["naive",1.015],["SARIMA",0.965]];
